@@ -87,6 +87,18 @@ curl http://localhost:8001/health
 
 The response shows the KOST-Val command that was found. A `503` means the KOST-Val command-line tool was not found in the Wine prefix. In that case, set `KOSTVAL_CMD`.
 
+### Troubleshooting: `systemd slice received as cgroup parent when using cgroupfs`
+
+This startup error means a container's cgroup parent is a systemd slice, but Podman is using the `cgroupfs` manager. An existing Compose pod can retain a slice parent from an earlier configuration.
+
+This single-service Compose stack disables pod wrapping with `x-podman.in_pod: false`. Recreate the container to stop using the old pod:
+
+```bash
+podman-compose up -d --force-recreate
+```
+
+The named data volume is preserved. There is no need to reset the Podman machine or change its global cgroup manager, which could affect other projects.
+
 ### Troubleshooting: `RuntimeError: can't start new thread`
 
 If polling returns HTTP `500` with this error, check whether the container has reached its PID limit. Run `podman top <container> pid ppid state comm` to look for zombie processes (`Z`) and compare `pids.current` with `pids.max` in `/sys/fs/cgroup` inside the container.

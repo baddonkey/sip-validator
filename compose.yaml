@@ -1,4 +1,7 @@
 # podman-compose up --build
+x-podman:
+  in_pod: false
+
 services:
   sip-validator-api:
     build:
